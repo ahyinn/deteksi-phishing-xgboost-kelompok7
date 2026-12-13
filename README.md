@@ -242,12 +242,14 @@ Semua skenario dievaluasi pada data uji yang sama menggunakan:
 
 ```text
 .
+├── app.py                    # Halaman beranda Streamlit
 ├── data/
 │   ├── raw/                  # Dataset mentah
 │   └── processed/            # clean.csv, train.csv, test.csv
 ├── docs/                     # Catatan keputusan, teori, dan data dictionary
 ├── models/                   # Model .joblib hasil pelatihan
 ├── notebooks/                # Notebook eksperimen dan demo
+├── pages/                    # Halaman Streamlit lainnya
 ├── reports/
 │   ├── figures/              # Grafik dan confusion matrix
 │   └── tables/               # Tabel hasil eksperimen
@@ -257,6 +259,7 @@ Semua skenario dievaluasi pada data uji yang sama menggunakan:
 │   ├── evaluate.py           # Fungsi evaluasi
 │   └── pipeline.py           # Pelatihan, seleksi, dan analisis error
 ├── tests/                    # Unit test
+├── utils.py                  # Fungsi bersama aplikasi Streamlit
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -280,6 +283,7 @@ Dependency utama berada di `requirements.txt`:
 - seaborn
 - joblib
 - jupyter
+- streamlit
 
 ## Cara menjalankan
 
@@ -377,6 +381,32 @@ Notebook memiliki pengecekan direktori kerja dan akan kembali ke akar repositori
 ```powershell
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
+
+### 9. Jalankan aplikasi Streamlit
+
+```powershell
+streamlit run app.py
+```
+
+Browser akan membuka aplikasi lokal. Menu di sidebar berisi halaman:
+
+- **Beranda**: ringkasan proyek dan metrik XGBoost utama.
+- **Prediksi**: prediksi manual atau upload CSV.
+- **Perbandingan Model**: tabel, grafik, dan confusion matrix.
+- **Analisis Data**: distribusi kelas, korelasi, EDA, dan statistik.
+- **Analisis Kesalahan**: false negative dan false positive.
+- **Tentang**: dataset, metode, fitur, dan batasan.
+
+Pada halaman **Prediksi**:
+
+- Pilih **XGBoost** atau **Logistic Regression** di sidebar.
+- Gunakan tab **Prediksi manual** untuk mengisi 20 fitur.
+- Gunakan tab **Upload CSV** untuk memprediksi banyak baris sekaligus.
+- Unduh template CSV atau hasil prediksi dari tab upload.
+
+CSV upload wajib memiliki 20 kolom fitur yang tercantum pada
+`reports/tables/fitur_terpilih.csv`. Kolom tambahan seperti URL atau ID
+tetap dipertahankan pada hasil.
 
 ## Urutan notebook
 
