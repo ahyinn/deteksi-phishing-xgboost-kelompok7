@@ -113,7 +113,7 @@ def main():
                 from src.common import load_raw
 
                 df = load_raw()
-                num = df.drop(columns="FILENAME").select_dtypes(include="number")
+                num = clean.select_dtypes(include="number")
                 print("Distribusi label:", df["label"].value_counts().to_dict())
                 print("Nilai kosong:", int(df.isna().sum().sum()))
                 print("Duplikat URL:", int(df["URL"].duplicated().sum()))
@@ -149,9 +149,15 @@ def main():
             code(
                 """
                 import pandas as pd
-                from src.common import create_split, load_raw
+                from src.common import clean_dataset, create_split, load_raw
 
                 df = load_raw()
+                clean = clean_dataset(df)
+                print("Ukuran sebelum cleaning:", df.shape)
+                print("Ukuran sesudah cleaning:", clean.shape)
+                print("Nilai kosong:", int(clean.isna().sum().sum()))
+                print("URL duplikat:", int(clean["URL"].duplicated().sum()))
+
                 num = df.drop(columns="FILENAME").select_dtypes(include="number")
                 corr = num.corr()
                 print("Korelasi terhadap label:")

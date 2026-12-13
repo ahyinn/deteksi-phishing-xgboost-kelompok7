@@ -8,6 +8,7 @@ from sklearn.metrics import f1_score, make_scorer, precision_score, recall_score
 RANDOM_STATE = 42
 TARGET = "label"
 RAW_PATH = Path("data/raw/PhiUSIIL_Phishing_URL_Dataset.csv")
+CLEAN_PATH = Path("data/processed/clean.csv")
 TRAIN_PATH = Path("data/processed/train.csv")
 TEST_PATH = Path("data/processed/test.csv")
 
@@ -25,18 +26,32 @@ def load_raw() -> pd.DataFrame:
     return pd.read_csv(RAW_PATH)
 
 
+def clean_dataset(df: pd.DataFrame) -> pd.DataFrame:
+    required = {TARGET, "URL", "FILENAME"}
+    missing_columns = required - set(df.columns)
+    if missing_columns:
+        raise ValueError(
+            "Kolom wajib tidak ditemukan: " + ", ".join(sorted(missing_columns))
+        )
+
+    cleaned = df.drop_duplicates(subset="URL", keep="first").copy()
+    cleaned = cleaned.drop(columns="FILENAME")
+    if cleaned.isna().sum().sum():
+        raise ValueError("Dataset masih memiliki nilai kosong setelah cleaning")
+    if not cleaned[TARGET].isin([0, 1]).all():
+        raise ValueError("Kolom label hanya boleh berisi 0 atau 1")
+    return cleaned
+
+
 def create_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     from sklearn.model_selection import train_test_split
 
-    if TARGET not in df.columns:
-        raise ValueError(f"Kolom target '{TARGET}' tidak ditemukan")
-    if df["URL"].duplicated().sum() == 0:
-        deduplicated = df
-    else:
-        deduplicated = df.drop_duplicates(subset="URL", keep="first")
+    cleaned = clean_dataset(df)
+    CLEAN_PATH.parent.mkdir(parents=True, exist_ok=True)
+    cleaned.to_csv(CLEAN_PATH, index=True)
 
-    y = deduplicated[TARGET]
-    X = deduplicated.drop(columns=[TARGET, "FILENAME"])
+    y = cleaned[TARGET]
+    X = cleaned.drop(columns=TARGET)
     X_train, X_test, y_train, y_test = train_test_split(
         X,
         y,
@@ -45,10 +60,15 @@ def create_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         random_state=RANDOM_STATE,
     )
 
-    TRAIN_PATH.parent.mkdir(parents=True, exist_ok=True)
     X_train.assign(label=y_train).to_csv(TRAIN_PATH, index=True)
     X_test.assign(label=y_test).to_csv(TEST_PATH, index=True)
     return pd.read_csv(TRAIN_PATH, index_col=0), pd.read_csv(TEST_PATH, index_col=0)
+
+
+def load_clean() -> pd.DataFrame:
+    if not CLEAN_PATH.exists():
+        raise FileNotFoundError("Jalankan create_split() terlebih dahulu")
+    return pd.read_csv(CLEAN_PATH, index_col=0)
 
 
 def load_split() -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
