@@ -1,0 +1,6 @@
+index,URL,actual,prediction,probability_phishing,probability_legitimate
+39053,https://www.tribunnewswiki.com,1,1,2.7418136596679688e-05,0.9999725818634033
+62598,http://organisasi.bulungan.go.id/public/84llhyyjo1gt17medpedpchcuezxfqpb,0,0,0.9999672770500183,3.2725260098231956e-05
+8862,https://s.ekln-sace.icu/jp.php,0,0,0.9999672770500183,3.2725260098231956e-05
+101557,http://www.badeskot.com,0,0,0.9999672770500183,3.2725260098231956e-05
+61994,https://faturaonline-credi-card.store,0,0,0.9999672770500183,3.2725260098231956e-05
